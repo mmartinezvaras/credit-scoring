@@ -2,7 +2,7 @@
 
 Modelo de **probabilidad de impago (PD)** para clientes de tarjeta de crédito, construido paso a paso como en un equipo de Riesgo de Crédito: desde ficheros sucios de dos sistemas del banco hasta un modelo que se pueda explicar a cada cliente.
 
-Incluye una **app en Streamlit** (`app/app.py`): cambias los datos de un cliente y ves su probabilidad de impago, su tramo de riesgo, la decisión y los motivos.
+Incluye una **app en Streamlit** (`app/app.py`, [ábrela aquí](https://scoring-credito-marcos.streamlit.app)): cambias los datos de un cliente y ves su probabilidad de impago, su tramo de riesgo, la decisión y los motivos.
 
 ![Portada de la app: qué hace el modelo y cómo usarlo](docs/app_inicio.jpg)
 

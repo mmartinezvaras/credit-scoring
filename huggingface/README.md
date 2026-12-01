@@ -1,6 +1,9 @@
-# Despliegue en Hugging Face Spaces
+# Despliegue opcional en Hugging Face Spaces
 
-La app también se publica en un Space de Hugging Face con SDK **Docker**. El Space solo contiene el
+La app está publicada en **Streamlit Community Cloud**: https://scoring-credito-marcos.streamlit.app
+
+Esta carpeta deja preparado un despliegue alternativo en un Space de Hugging Face con SDK **Docker**
+(Hugging Face exige un plan de pago para los Spaces Docker). El Space solo necesitaría el
 [`Dockerfile`](Dockerfile) de esta carpeta y su propio `README.md` con esta cabecera:
 
 ```yaml
