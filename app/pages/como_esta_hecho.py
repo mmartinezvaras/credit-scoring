@@ -17,8 +17,8 @@ st.page_link("app.py", label="Volver a la demo", icon=":material/arrow_back:")
 # ---------- Contenido ----------
 STATS = [
     ("20", "problemas de calidad resueltos en los datos"),
-    ("0,55", "Gini en clientes que el modelo no vio"),
-    ("77 %", "de los impagos evitados revisando al 47 %"),
+    ("0,546", "Gini (AUC 0,77) en clientes que el modelo no vio"),
+    ("77 %", "de los impagos evitados revisando al 47 %, si un impago cuesta 5 veces más"),
 ]
 
 # (paso, cuaderno, qué se hace)
@@ -39,6 +39,7 @@ MODELOS = [
     ("Regresión logística", "0,511", "0,478", "0,033"),
     ("LightGBM sin regularizar", "0,632", "0,548", "0,084"),
     ("LightGBM regularizado", "0,614", "0,547", "0,067"),
+    ("<b>LightGBM regularizado y monótono (final)</b>", "—", "<b>0,546</b>", "—"),
 ]
 
 # Comparación del desbalanceo (cuaderno 09): variante, Gini prueba, PD media, corte óptimo, coste mínimo
@@ -52,8 +53,9 @@ DESBALANCEO = [
 # (problema, solución)
 PROBLEMAS = [
     (
-        "Los datos venían sucios y de dos sistemas distintos: codificación de Windows, números en formato "
-        "español, cuatro marcas de «sin dato», la etiqueta de impago escrita de 8 formas y fechas en 4 formatos.",
+        "En un banco los datos nunca llegan limpios, pero el dataset público sí lo está. Para practicar, lo convertí "
+        "en dos extracciones sucias de sistemas distintos: codificación de Windows, números en formato español, "
+        "cuatro marcas de «sin dato», la etiqueta de impago escrita de 8 formas y fechas en 4 formatos.",
         "Un cuaderno de limpieza que resuelve los 20 problemas uno a uno, con comprobaciones (<code>assert</code>). "
         "Los registros que no casan entre sistemas van a un fichero de revisión y el resultado se guarda en Parquet.",
     ),
@@ -109,6 +111,13 @@ PROBLEMAS = [
         "La app fija las versiones exactas con las que se entrenó y guardó el modelo, para que en Streamlit "
         "Cloud funcione igual que en mi ordenador.",
     ),
+]
+
+LIMITES = [
+    ("Datos antiguos y de un solo banco", "Clientes de Taiwán en 2005. Antes de usarlo en otro mercado habría que reentrenarlo con datos propios."),
+    ("Validación aleatoria, no temporal", "Prueba y entrenamiento se separan al azar. En un banco se valida con meses posteriores (<i>out-of-time</i>)."),
+    ("Sin seguimiento en el tiempo", "No se mide si el modelo se degrada cuando cambian los clientes (estabilidad, PSI). Sería el siguiente paso."),
+    ("El coste del impago es un supuesto", "La proporción 5 a 1 es una hipótesis razonable; con los costes reales del banco el corte cambiaría."),
 ]
 
 TECNOLOGIAS = [
@@ -183,6 +192,7 @@ problemas = "".join(
     for p, s in PROBLEMAS
 )
 chips = "".join(f"<span>{t}</span>" for t, _ in TECNOLOGIAS)
+limites = "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in LIMITES)
 tecnologias = "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in TECNOLOGIAS)
 
 st.html(CSS_PAGINA)
@@ -191,7 +201,7 @@ st.html(f"""
   <div class="eyebrow">Proyecto de portfolio · Riesgo de crédito</div>
   <h1>Cómo está hecho el scoring de crédito</h1>
   <p class="lead">Un modelo como los que usan los bancos para decidir a quién dar crédito, construido paso a paso:
-  desde dos ficheros sucios de sistemas distintos hasta una app que <b>explica cada decisión</b>.
+  desde dos ficheros sucios de sistemas distintos (creados a partir de un dataset público) hasta una app que <b>explica cada decisión</b>.
   Aquí cuento los pasos, los problemas que encontré y las tecnologías que he usado.</p>
   <div class="stats">{stats}</div>
 </div>
@@ -203,7 +213,7 @@ st.html(f"""
 <div class="pipe p3">{pasos}</div>
 {seccion(3, "Los resultados",
          "Gini medido con el 30 % de clientes que los modelos no vieron al entrenar "
-         "(0 = azar, 1 = perfecto). El modelo final, además, es monótono: Gini 0,546.")}
+         "(0 = azar, 1 = perfecto; Gini = 2 × AUC − 1). El modelo final tiene Gini 0,546, es decir, AUC 0,773.")}
 <div class="card">
   <table class="t">
     <tr><th>Modelo</th><th>Entrenamiento</th><th>Prueba</th><th>Diferencia</th></tr>
@@ -212,7 +222,7 @@ st.html(f"""
   <ul>
     <li><b>Ordena mejor:</b> LightGBM supera a la regresión logística en 7 puntos de Gini.</li>
     <li><b>Acierta en la cifra:</b> por deciles, la PD media y el impago real difieren como mucho 4 puntos.</li>
-    <li><b>Decide con números:</b> con el corte del 15 % se revisa al 47 % de los clientes y se evita el 77 % de los impagos.</li>
+    <li><b>Decide con números:</b> suponiendo que un impago cuesta 5 veces más que perder a un buen cliente, el corte de menor coste es PD ≥ 15 %: se revisa al 47 % de los clientes y se evita el 77 % de los impagos. Con otra proporción de costes, el corte cambia.</li>
   </ul>
 </div>
 <p class="hint">¿Y si se reequilibran las clases? Mismo modelo y mismos clientes de prueba (impago real: 22,1 %).</p>
@@ -228,7 +238,9 @@ st.html(f"""
 </div>
 {seccion(4, "Los problemas y cómo los resolví", "Lo que no salió a la primera, y qué hice para arreglarlo.")}
 <div class="card">{problemas}</div>
-{seccion(5, "Las tecnologías")}
+{seccion(5, "Límites y siguientes pasos", "Lo que este proyecto no cubre todavía, y qué haría a continuación.")}
+<div class="card"><dl class="tec">{limites}</dl></div>
+{seccion(6, "Las tecnologías")}
 <div class="chips">{chips}</div>
 <div class="card"><dl class="tec">{tecnologias}</dl></div>
 <div class="foot">Datos: dataset público <i>Default of Credit Card Clients</i> (UCI, Taiwán 2005), importes en NT$.
