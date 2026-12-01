@@ -60,6 +60,24 @@ Medido como lo haría un banco, sobre los 8.973 clientes de prueba:
 - **Punto de corte:** suponiendo que un impago cuesta 5 veces más que un buen cliente perdido, el corte de menor coste es PD ≥ 15 %: se revisa al 47 % de los clientes y se evita el 77 % de los impagos.
 - **Trato igual:** el sexo no es variable del modelo. Con él aparte, el Gini es 0,532 en hombres y 0,554 en mujeres, y la PD media coincide con el impago real de cada grupo (23,3 % frente a 23,8 %; 20,8 % frente a 21,1 %).
 
+### ¿Ayuda reequilibrar las clases?
+
+Solo un 22 % de los clientes impaga, así que se probó a compensarlo en el entrenamiento con **oversampling**, **undersampling** y **`class_weight`**, sobre el mismo modelo final y midiendo con los mismos clientes de prueba (`notebooks/09_desbalanceo.ipynb`):
+
+| Variante | Gini prueba | PD media (real: 22,1 %) | Brier | Corte óptimo | Coste mínimo |
+| --- | --- | --- | --- | --- | --- |
+| **Sin reequilibrar** (modelo final) | 0,546 | 21,8 % | 0,138 | 0,15 | **5.033** |
+| Oversampling | 0,545 | 41,8 % | 0,181 | 0,40 | 5.044 |
+| Undersampling | 0,543 | 42,7 % | 0,186 | 0,40 | 5.085 |
+| `class_weight="balanced"` | 0,547 | 42,3 % | 0,182 | 0,40 | 5.051 |
+
+- **Ordenan igual:** el Gini apenas se mueve (0,543–0,547).
+- **Inflan la probabilidad:** la PD media casi se duplica, empeora el Brier y el corte óptimo salta de 0,15 a 0,40; con esas PD los tramos A–E dejan de valer.
+- **No bajan el coste:** con su corte óptimo, ninguna mejora al modelo sin reequilibrar.
+- **Recalibradas, vuelven a cuadrar:** PD media 21,5–22 %, Brier 0,138–0,139 y corte 0,15, pero el coste queda igual o peor (5.036–5.114).
+
+Con un 22 % de impagos, el desbalanceo se gestiona mejor eligiendo el **punto de corte por coste** que reequilibrando los datos.
+
 ## Lo que se ha hecho
 
 **`notebooks/02_limpieza.ipynb`** resuelve 20 problemas de calidad de datos:
@@ -84,6 +102,8 @@ Medido como lo haría un banco, sobre los 8.973 clientes de prueba:
 
 **`notebooks/08_medir_como_banco.ipynb`** mide calibración, tramos de rating A–E, el punto de corte por coste y el trato igual entre hombres y mujeres, y guarda el modelo y su configuración en `models/`.
 
+**`notebooks/09_desbalanceo.ipynb`** compara el modelo final con oversampling, undersampling y `class_weight` (con `imbalanced-learn`), solo sobre el entrenamiento, y comprueba que al recalibrar las probabilidades vuelven a cuadrar.
+
 ## Cómo ejecutarlo
 
 ```bash
@@ -92,7 +112,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Ejecuta los cuadernos en orden (`02` … `07`, `08b`, `08`): cada uno lee lo que guardó el anterior en `data/clean/`. En un Mac, LightGBM necesita además `conda install -c conda-forge llvm-openmp`.
+Ejecuta los cuadernos en orden (`02` … `07`, `08b`, `08`, `09`): cada uno lee lo que guardó el anterior en `data/clean/`. En un Mac, LightGBM necesita además `conda install -c conda-forge llvm-openmp`.
 
 Para abrir la app (el modelo ya está guardado en `models/`):
 

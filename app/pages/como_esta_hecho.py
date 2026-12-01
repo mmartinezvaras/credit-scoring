@@ -31,6 +31,7 @@ PASOS = [
     ("Explicar", "07", "SHAP convierte cada decisión en motivos que se pueden leer."),
     ("Sentido de negocio", "08b", "Restricciones de monotonía: más retraso nunca baja el riesgo."),
     ("Medir como un banco", "08", "Calibración, tramos A–E, punto de corte por coste y trato igual."),
+    ("Desbalanceo", "09", "Oversampling, undersampling y class_weight frente al modelo final."),
     ("La app", "app", "Esta web en Streamlit: cambias un cliente y ves su riesgo y sus motivos."),
 ]
 
@@ -38,6 +39,14 @@ MODELOS = [
     ("Regresión logística", "0,511", "0,478", "0,033"),
     ("LightGBM sin regularizar", "0,632", "0,548", "0,084"),
     ("LightGBM regularizado", "0,614", "0,547", "0,067"),
+]
+
+# Comparación del desbalanceo (cuaderno 09): variante, Gini prueba, PD media, corte óptimo, coste mínimo
+DESBALANCEO = [
+    ("Sin reequilibrar (modelo final)", "0,546", "21,8 %", "0,15", "5.033"),
+    ("Oversampling", "0,545", "41,8 %", "0,40", "5.044"),
+    ("Undersampling", "0,543", "42,7 %", "0,40", "5.085"),
+    ("class_weight", "0,547", "42,3 %", "0,40", "5.051"),
 ]
 
 # (problema, solución)
@@ -74,6 +83,13 @@ PROBLEMAS = [
         "de menor coste suponiendo que un impago cuesta 5 veces más que un buen cliente perdido: PD ≥ 15 %.",
     ),
     (
+        "Solo un 22 % de los clientes impaga. La receta habitual es reequilibrar las clases con oversampling, "
+        "undersampling o pesos, pero en un banco la probabilidad tiene que ser fiable, no solo el orden.",
+        "Comparé las tres técnicas con el modelo final, tocando solo el entrenamiento. Ordenan igual (Gini 0,543–0,547) "
+        "y no bajan el coste, pero duplican la PD media (del 22 % al 42 %) y mueven el corte del 15 % al 40 %. "
+        "Al recalibrarlas vuelven a cuadrar, sin mejorar al modelo. Me quedé con el modelo sin reequilibrar y el corte por coste.",
+    ),
+    (
         "El modelo podría tratar peor a un grupo de clientes.",
         "El sexo no es variable del modelo. Aparte, comprobé que funciona parecido en hombres y mujeres "
         "(Gini 0,532 y 0,554) y que acierta la tasa de impago de cada grupo.",
@@ -103,6 +119,7 @@ TECNOLOGIAS = [
     ("LightGBM", "El modelo final, regularizado y monótono"),
     ("SHAP", "Explicar cada decisión"),
     ("matplotlib", "Gráficos del análisis"),
+    ("imbalanced-learn", "Oversampling y undersampling para comparar con el modelo final"),
     ("JupyterLab", "Los cuadernos, uno por paso"),
     ("joblib", "Guardar y cargar el modelo"),
     ("Streamlit", "Esta app, publicada en Streamlit Community Cloud"),
@@ -156,6 +173,9 @@ pasos = "".join(
     f"<div><b><i>{i}</i>{t}</b>{d}<small>{'cuaderno ' + c if c != 'app' else 'app/app.py'}</small></div>"
     for i, (t, c, d) in enumerate(PASOS, 1)
 )
+desbalanceo = "".join(
+    f"<tr><td>{v}</td><td>{g}</td><td>{p}</td><td>{c}</td><td>{k}</td></tr>" for v, g, p, c, k in DESBALANCEO
+)
 modelos = "".join(f"<tr><td>{m}</td><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for m, a, b, c in MODELOS)
 problemas = "".join(
     f'<div class="prob"><div><small>Problema</small><p>{p}</p></div>'
@@ -193,6 +213,17 @@ st.html(f"""
     <li><b>Ordena mejor:</b> LightGBM supera a la regresión logística en 7 puntos de Gini.</li>
     <li><b>Acierta en la cifra:</b> por deciles, la PD media y el impago real difieren como mucho 4 puntos.</li>
     <li><b>Decide con números:</b> con el corte del 15 % se revisa al 47 % de los clientes y se evita el 77 % de los impagos.</li>
+  </ul>
+</div>
+<p class="hint">¿Y si se reequilibran las clases? Mismo modelo y mismos clientes de prueba (impago real: 22,1 %).</p>
+<div class="card">
+  <table class="t">
+    <tr><th>Variante</th><th>Gini</th><th>PD media</th><th>Corte</th><th>Coste</th></tr>
+    {desbalanceo}
+  </table>
+  <ul>
+    <li><b>Mismo orden, peor probabilidad:</b> reequilibrar no mejora el Gini ni el coste y casi duplica la PD.</li>
+    <li><b>Mejor el corte:</b> con un 22 % de impagos, el desbalanceo se gestiona eligiendo el punto de corte por coste.</li>
   </ul>
 </div>
 {seccion(4, "Los problemas y cómo los resolví", "Lo que no salió a la primera, y qué hice para arreglarlo.")}
