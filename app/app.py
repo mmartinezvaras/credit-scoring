@@ -133,7 +133,7 @@ st.markdown(
   y, lo más importante, <b>explica por qué</b>.</p>
   <div class="stats">
     <div class="stat"><b>30.000</b><span>clientes reales para entrenar</span></div>
-    <div class="stat"><b>0,55</b><span>Gini en clientes no vistos</span></div>
+    <div class="stat"><b>0,546</b><span>Gini (AUC 0,77) en clientes no vistos</span></div>
     <div class="stat"><b>A – E</b><span>tramos de riesgo calibrados</span></div>
   </div>
   <div class="steps"><span><b>1</b>Elige un cliente de ejemplo</span><span><b>2</b>Cambia sus datos si quieres</span><span><b>3</b>Mira el riesgo y los motivos</span></div>
@@ -280,7 +280,7 @@ with st.expander("Ver el proceso, los resultados y la tecnología", expanded=Fal
     )
     st.markdown(
         """
-- **Ordena bien:** Gini de 0,55 (0 = azar, 1 = perfecto), 7 puntos más que la regresión logística.
+- **Ordena bien:** Gini de 0,546, AUC 0,77 (0 = azar en Gini, 1 = perfecto), 7 puntos más que la regresión logística.
 - **Acierta en la cifra:** lo que predice coincide con lo que pasó (columna de la derecha).
 - **Decide con números:** con el corte del 15 % se revisa al 47 % de los clientes y se evita el 77 % de los impagos.
 - **Trata igual:** el sexo no entra en el modelo y funciona parecido en hombres y mujeres (Gini 0,53 y 0,55).
