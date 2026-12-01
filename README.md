@@ -34,7 +34,7 @@ Gini medido con un 30 % de clientes que los modelos no vieron al entrenar (Gini 
 | LightGBM regularizado | 0,614 | 0,547 | 0,067 |
 | **LightGBM regularizado y monótono** (modelo final) | | **0,546** | |
 
-LightGBM ordena a los clientes 7 puntos de Gini mejor que la regresión logística. Al regularizarlo (árboles más pequeños y hojas con más clientes) se redujo el sobreajuste sin perder poder en prueba.
+El modelo final tiene Gini 0,546, es decir, AUC 0,773. LightGBM ordena a los clientes 7 puntos de Gini mejor que la regresión logística. Al regularizarlo (árboles más pequeños y hojas con más clientes) se redujo el sobreajuste sin perder poder en prueba.
 
 Cada decisión se puede explicar con SHAP. Por ejemplo, para tres clientes de prueba:
 
@@ -77,6 +77,13 @@ Solo un 22 % de los clientes impaga, así que se probó a compensarlo en el entr
 - **Recalibradas, vuelven a cuadrar:** PD media 21,5–22 %, Brier 0,138–0,139 y corte 0,15, pero el coste queda igual o peor (5.036–5.114).
 
 Con un 22 % de impagos, el desbalanceo se gestiona mejor eligiendo el **punto de corte por coste** que reequilibrando los datos.
+
+## Límites y siguientes pasos
+
+- **Datos antiguos y de un solo banco:** clientes de Taiwán en 2005; para otro mercado habría que reentrenar con datos propios.
+- **Validación aleatoria, no temporal:** entrenamiento y prueba se separan al azar; en un banco se valida con meses posteriores (*out-of-time*).
+- **Sin seguimiento en el tiempo:** no se mide si el modelo se degrada cuando cambian los clientes (estabilidad, PSI).
+- **El coste del impago es un supuesto:** la proporción 5 a 1 es una hipótesis; con los costes reales del banco, el corte cambiaría.
 
 ## Lo que se ha hecho
 
