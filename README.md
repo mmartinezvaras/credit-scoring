@@ -4,6 +4,8 @@ Modelo de **probabilidad de impago (PD)** para clientes de tarjeta de crédito, 
 
 Incluye una **app en Streamlit** (`app/app.py`, [ábrela aquí](https://scoring-credito-marcos.streamlit.app)): cambias los datos de un cliente y ves su probabilidad de impago, su tramo de riesgo, la decisión y los motivos.
 
+**Resultado:** Gini 0,546 (AUC 0,77) en clientes que el modelo no había visto, frente a 0,478 de una regresión logística. Con un corte basado en el coste, revisando al 47 % de los clientes se evita el 77 % de los impagos.
+
 ![Portada de la app: qué hace el modelo y cómo usarlo](docs/app_inicio.jpg)
 
 ![Resultado para un cliente en apuros: probabilidad de impago del 63,8 %, tramo E, decisión Revisar y sus motivos](docs/app.jpg)
